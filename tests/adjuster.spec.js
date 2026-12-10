@@ -68,7 +68,8 @@ const values = (page) =>
 const DEFAULTS = { brightness: 100, x: 0, y: 0, scale: 100 };
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  // Relative, so it also works when baseURL is a sub-path (GitHub Pages).
+  await page.goto('./');
 });
 
 test('starts empty with export disabled', async ({ page }) => {
@@ -111,8 +112,9 @@ test('brightness scales pixel values', async ({ page }) => {
 test('x/y offset moves the image', async ({ page }) => {
   await loadTestImage(page);
   // At 100% a 1000px image is scaled 3.2x, so the white marker spans ±160px around the centre.
+  // +x moves right, +y moves up (canvas y grows downward).
   await setSlider(page, 'x', 500);
-  await setSlider(page, 'y', -300);
+  await setSlider(page, 'y', 300);
   expect(await pixel(page, W / 2 + 500, H / 2 - 300)).toEqual([255, 255, 255, 255]);
   expect(await pixel(page, W / 2, H / 2)).not.toEqual([255, 255, 255, 255]);
 });
@@ -122,7 +124,7 @@ test('undo reverts one adjustment at a time', async ({ page }) => {
   await setSlider(page, 'brightness', 150);
   await setSlider(page, 'x', 200);
   await setSlider(page, 'scale', 180);
-  await expect(page.locator('#undo')).toHaveText('Undo (3)');
+  await expect(page.locator('#undo')).toHaveAttribute('data-count', '3');
 
   await page.click('#undo');
   expect(await values(page)).toEqual({ brightness: 150, x: 200, y: 0, scale: 100 });
@@ -145,10 +147,37 @@ test('reset is undoable', async ({ page }) => {
   expect((await values(page)).scale).toBe(150);
 });
 
+test('dragging down on the preview lowers y', async ({ page }) => {
+  await loadTestImage(page);
+  const box = await page.locator('#frame').boundingBox();
+  await page.mouse.move(box.x + 100, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 150, box.y + 140, { steps: 5 });
+  await page.mouse.up();
+  const v = await values(page);
+  expect(v.x).toBeGreaterThan(0);
+  expect(v.y).toBeLessThan(0);
+  await expect(page.locator('#undo')).toHaveAttribute('data-count', '1');
+});
+
+test('per-control reset restores only that value and is undoable', async ({ page }) => {
+  await loadTestImage(page);
+  const resetY = page.locator('.control[data-key=y] .reset-one');
+  await expect(resetY).toBeDisabled();
+  await setSlider(page, 'brightness', 140);
+  await setSlider(page, 'y', 250);
+  await expect(resetY).toBeEnabled();
+  await resetY.click();
+  expect(await values(page)).toEqual({ brightness: 140, x: 0, y: 0, scale: 100 });
+  await expect(resetY).toBeDisabled();
+  await page.click('#undo');
+  expect((await values(page)).y).toBe(250);
+});
+
 test('undo history is capped at 50', async ({ page }) => {
   await loadTestImage(page);
   for (let i = 1; i <= 60; i++) await setSlider(page, 'y', i);
-  await expect(page.locator('#undo')).toHaveText('Undo (50)');
+  await expect(page.locator('#undo')).toHaveAttribute('data-count', '50');
 
   let undos = 0;
   while (await page.locator('#undo').isEnabled()) {
