@@ -1,16 +1,17 @@
 # film-led-tools
 Quick tools for the film team to make quick image edits for the Geary studio LED wall.
 
-## LED Image Adjuster (`index.html`)
+## Geary Studio LED Image Adjustments (`index.html`)
 
 A browser tool that fits an image to the LED wall and exports it at exactly **3200 × 1920 PNG**.
 It runs entirely client-side, so images never leave your computer.
 
 - **Open image**: use the button, or drag a file onto the preview.
 - **Brightness**: 0–200% (default 100%).
-- **X / Y offset**: in output pixels. You can also drag on the preview.
+- **X / Y offset**: in output pixels. Positive X moves the image right and positive Y moves it up. You can also drag on the preview.
 - **Scale**: 50–200%. At 100% the image fills the whole frame and any overflow is cropped. Any area the image doesn't cover is black.
-- **Undo**: up to 50 adjustments, with the button or Ctrl/⌘+Z. Each slider drag counts as one step. **Reset** goes back to the defaults and can itself be undone.
+- **Reset**: each control has its own reset (↺) button, and **Reset all** restores every default. Both can be undone.
+- **Undo**: up to 50 adjustments, with the ↶ button or Ctrl/⌘+Z. Each slider drag counts as one step.
 - **Export PNG**: downloads `<name>_3200x1920.png`, identical to the preview.
 
 ### Hosting

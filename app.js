@@ -36,7 +36,9 @@
     const key = el.dataset.key;
     const range = el.querySelector('input[type=range]');
     const number = el.querySelector('input[type=number]');
-    controls[key] = { range, number, min: Number(range.min), max: Number(range.max) };
+    const resetOne = el.querySelector('.reset-one');
+    controls[key] = { range, number, resetOne, min: Number(range.min), max: Number(range.max) };
+    resetOne.addEventListener('click', () => resetKey(key));
 
     const onInput = (raw) => {
       const v = Number(raw);
@@ -110,10 +112,21 @@
     commitEdit();
   }
 
+  function resetKey(key) {
+    commitEdit();
+    beginEdit();
+    setValue(key, DEFAULTS[key]);
+    commitEdit();
+  }
+
   function updateButtons() {
     undoBtn.disabled = history.length === 0;
-    undoBtn.textContent = history.length ? `Undo (${history.length})` : 'Undo';
+    undoBtn.dataset.count = String(history.length);
+    undoBtn.title = history.length
+      ? `Undo (Ctrl/⌘+Z): ${history.length} step${history.length === 1 ? '' : 's'} available`
+      : 'Undo (Ctrl/⌘+Z)';
     resetBtn.disabled = !image || sameState(state, DEFAULTS);
+    for (const key of KEYS) controls[key].resetOne.disabled = !image || state[key] === DEFAULTS[key];
     exportBtn.disabled = !image;
   }
 
@@ -146,7 +159,7 @@
     const dw = iw * s;
     const dh = ih * s;
     const dx = (OUT_W - dw) / 2 + state.x;
-    const dy = (OUT_H - dh) / 2 + state.y;
+    const dy = (OUT_H - dh) / 2 - state.y; // positive y moves the image up
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -226,7 +239,7 @@
     const ratio = OUT_W / frame.clientWidth; // CSS px -> output px
     beginEdit();
     setValue('x', drag.x + (e.clientX - drag.px) * ratio);
-    setValue('y', drag.y + (e.clientY - drag.py) * ratio);
+    setValue('y', drag.y - (e.clientY - drag.py) * ratio); // screen y grows downward
   });
   const endDrag = () => {
     if (!drag) return;
