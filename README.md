@@ -1,2 +1,24 @@
 # film-led-tools
-Quick tools for film team to make quick image edits for the Geary studio LED
+Quick tools for the film team to make quick image edits for the Geary studio LED wall.
+
+## LED Image Adjuster (`index.html`)
+
+A browser tool that fits an image to the LED wall and exports it at exactly **3200 × 1920 PNG**.
+It runs entirely client-side, so images never leave your computer.
+
+- **Open image**: use the button, or drag a file onto the preview.
+- **Brightness**: 0–200% (default 100%).
+- **X / Y offset**: in output pixels. You can also drag on the preview.
+- **Scale**: 50–200%. At 100% the image fills the whole frame and any overflow is cropped. Any area the image doesn't cover is black.
+- **Undo**: up to 50 adjustments, with the button or Ctrl/⌘+Z. Each slider drag counts as one step. **Reset** goes back to the defaults and can itself be undone.
+- **Export PNG**: downloads `<name>_3200x1920.png`, identical to the preview.
+
+### Hosting
+The site is plain static files with no build step. To serve it, open the repo's **Settings → Pages** and set it to deploy from the `main` branch, `/ (root)` folder.
+To run it locally, open `index.html` in a browser, or run `python3 -m http.server`.
+
+### Tests
+The tests are Playwright browser tests, in `tests/`. They run on every pull request and on every push to `main`.
+```bash
+npm ci && npx playwright install chromium && npm test
+```
