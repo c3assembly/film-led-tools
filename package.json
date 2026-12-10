@@ -1,0 +1,11 @@
+{
+  "name": "film-led-tools",
+  "private": true,
+  "description": "Client-side image tools for the Geary studio LED wall",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

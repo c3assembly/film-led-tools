@@ -16,3 +16,9 @@ It runs entirely client-side, so images never leave your computer.
 ### Hosting
 The site is plain static files with no build step. To serve it, open the repo's **Settings → Pages** and set it to deploy from the `main` branch, `/ (root)` folder.
 To run it locally, open `index.html` in a browser, or run `python3 -m http.server`.
+
+### Tests
+The tests are Playwright browser tests, in `tests/`. They run on every pull request and on every push to `main`.
+```bash
+npm ci && npx playwright install chromium && npm test
+```
