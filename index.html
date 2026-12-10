@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LED Image Adjuster · 3200×1920</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>LED Image Adjuster</h1>
+    <span class="dims">Output: 3200 × 1920 PNG</span>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="frame" id="frame">
+        <canvas id="canvas" width="3200" height="1920"></canvas>
+        <div class="empty" id="empty">
+          <p>Drop an image here</p>
+          <p class="sub">or use <strong>Open image</strong></p>
+        </div>
+      </div>
+      <p class="hint">Drag on the preview to move the image. Ctrl/⌘+Z undoes.</p>
+    </section>
+
+    <aside class="panel">
+      <label class="btn file">
+        Open image
+        <input type="file" id="file" accept="image/*" hidden>
+      </label>
+      <p class="filename" id="filename">No image loaded</p>
+
+      <div class="control" data-key="brightness">
+        <div class="row"><span>Brightness</span><span><input type="number" min="0" max="200" step="1"> %</span></div>
+        <input type="range" min="0" max="200" step="1">
+      </div>
+
+      <div class="control" data-key="x">
+        <div class="row"><span>X offset</span><span><input type="number" min="-3200" max="3200" step="1"> px</span></div>
+        <input type="range" min="-3200" max="3200" step="1">
+      </div>
+
+      <div class="control" data-key="y">
+        <div class="row"><span>Y offset</span><span><input type="number" min="-1920" max="1920" step="1"> px</span></div>
+        <input type="range" min="-1920" max="1920" step="1">
+      </div>
+
+      <div class="control" data-key="scale">
+        <div class="row"><span>Scale</span><span><input type="number" min="50" max="200" step="1"> %</span></div>
+        <input type="range" min="50" max="200" step="1">
+      </div>
+
+      <div class="buttons">
+        <button id="undo" class="btn" disabled>Undo</button>
+        <button id="reset" class="btn" disabled>Reset</button>
+      </div>
+      <button id="export" class="btn primary" disabled>Export PNG</button>
+      <p class="note">Everything runs in your browser. Images are never uploaded.</p>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
