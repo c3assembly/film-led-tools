@@ -251,6 +251,12 @@
   frame.addEventListener('pointercancel', endDrag);
 
   // ---------- Export ----------
+  // e.g. stage_3200x1920_b130_x200_y-150_s85.png (values as shown in the UI; +y = up)
+  function exportFileName() {
+    const { brightness: b, x, y, scale: s } = state;
+    return `${imageName}_${OUT_W}x${OUT_H}_b${b}_x${x}_y${y}_s${s}.png`;
+  }
+
   exportBtn.addEventListener('click', () => {
     if (!image) return;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -258,7 +264,7 @@
     canvas.toBlob((blob) => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${imageName}_${OUT_W}x${OUT_H}.png`;
+      a.download = exportFileName();
       document.body.appendChild(a);
       a.click();
       a.remove();

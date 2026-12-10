@@ -193,7 +193,7 @@ test('export downloads a 3200x1920 PNG', async ({ page }) => {
   await loadTestImage(page);
   await setSlider(page, 'scale', 75);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
-  expect(download.suggestedFilename()).toBe('test_3200x1920.png');
+  expect(download.suggestedFilename()).toBe('test_3200x1920_b100_x0_y0_s75.png');
 
   const stream = await download.createReadStream();
   const chunks = [];
@@ -204,4 +204,14 @@ test('export downloads a 3200x1920 PNG', async ({ page }) => {
   expect(buf.toString('ascii', 12, 16)).toBe('IHDR');
   expect(buf.readUInt32BE(16)).toBe(W);
   expect(buf.readUInt32BE(20)).toBe(H);
+});
+
+test('export filename includes every adjustment, with signs', async ({ page }) => {
+  await loadTestImage(page);
+  await setSlider(page, 'brightness', 130);
+  await setSlider(page, 'x', 200);
+  await setSlider(page, 'y', -150);
+  await setSlider(page, 'scale', 85);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
+  expect(download.suggestedFilename()).toBe('test_3200x1920_b130_x200_y-150_s85.png');
 });
